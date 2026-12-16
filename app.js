@@ -1,23 +1,18 @@
 /* 유튜브 주소 그대로 붙여넣으면 됩니다. 줄을 늘리면 영상이 늘어납니다. */
+/* 전부 리센느 공식 채널(RESCENE) 업로드 영상입니다. */
 const videos = [
-  {url:"https://www.youtube.com/watch?v=ekKnNTpm3Cs", memo:"죽지마"},
-  {url:"https://www.youtube.com/watch?v=RohZ89_w93o", memo:"실패라고 생각하지마"},
-  {url:"https://www.youtube.com/watch?v=cS-IiArGmcU", memo:"가족을 생각해"},
-  {url:"https://www.youtube.com/watch?v=rGRC_Nf8fww", memo:"F.L.Y"},
-  {url:"https://www.youtube.com/watch?v=F1vNK4jSYr0", memo:"힘내 쨔샤"},
-  {url:"https://www.youtube.com/watch?v=C6st9z_iaao", memo:"나도 이미 알고 있어"},
-  {url:"https://www.youtube.com/watch?v=bpPstvQZXWo", memo:"별 보러 가자"},
-  {url:"https://www.youtube.com/watch?v=Dic27EnDDls", memo:"걱정 말아요"},
-  {url:"https://www.youtube.com/watch?v=SK6Sm2Ki9tI", memo:"천천히 가도 돼"},
-  {url:"https://www.youtube.com/watch?v=GOS6C2jXTa8", memo:"도망가자"},
-  {url:"https://www.youtube.com/watch?v=BzYnNdJhZQw", memo:"밤편지"},
-  {url:"https://www.youtube.com/watch?v=Yg8B0z76qHE", memo:"혼자가 아니야"},
-  {url:"https://www.youtube.com/watch?v=2-P-NIiLiQc", memo:"개화"},
-  {url:"https://www.youtube.com/watch?v=vnS_jn2uibs", memo:"한 페이지"},
-  {url:"https://www.youtube.com/watch?v=k4V3Mo61fJM", memo:"집으로"},
-  {url:"https://www.youtube.com/watch?v=W4SXOQ7xFoo", memo:"안아줘"}
+  {url:"https://www.youtube.com/watch?v=rsZwrTNklos", memo:"Runaway — 처음 만난 장면, 여기서부터 99%가 시작됐어"},
+  {url:"https://www.youtube.com/watch?v=h0xUtrb_JBc", memo:"Glow Up — 오늘의 나도 조금씩 빛나는 중"},
+  {url:"https://www.youtube.com/watch?v=9XttLI0oH0I", memo:"LOVE ATTACK — 웃음이 먼저 쳐들어오는 날"},
+  {url:"https://www.youtube.com/watch?v=ZbO9PBdFRdc", memo:"Deja Vu — 몇 번을 봐도 처음처럼 설레"},
+  {url:"https://www.youtube.com/watch?v=QNXeGm-Wkms", memo:"New World — 리센느가 열어준 새로운 하루"},
+  {url:"https://www.youtube.com/watch?v=MC6-82GRK5I", memo:"Bloom — 시들던 마음에도 꽃이 피었어"},
+  {url:"https://www.youtube.com/watch?v=ByX8EZq8500", memo:"Heart Drop — 심장이 다시 뛰는 소리"},
+  {url:"https://www.youtube.com/watch?v=B8JJ8RNM-60", memo:"Pinball — 튀어 오르는 건 이제 내 하루"},
+  {url:"https://www.youtube.com/watch?v=pey3E47eSc8", memo:"With — 혼자가 아니라, 리센느와 함께"}
 ];
 
+/* 저장 키는 바꾸지 않았습니다. 바꾸면 지금까지 쌓인 하루 기록과 일기가 사라집니다. */
 const DAYS_KEY = "svae-days";
 const GUEST_KEY = "svae-guest-notes";
 const BOOK_START = "2026-02-06";
@@ -30,7 +25,15 @@ const YT_HOSTS = new Set([
 const YT_ID = /^[a-zA-Z0-9_-]{11}$/;
 const YT_LIST = /^[a-zA-Z0-9_-]+$/;
 
-let WORDS = ["살기 좋다. 오늘은 특히.", "오늘 하루만 더.", "또 보자, 내일."];
+/* words.txt가 있으면 그 내용이 이 목록을 덮어씁니다. */
+let WORDS = [
+  "1%였던 내가, 오늘은 99%야.",
+  "리센느 덕분에 내일이 기다려져.",
+  "다음 무대까지, 다음 장면까지.",
+  "오늘도 노래 한 곡만큼 웃었어.",
+  "살기 좋다. 리센느가 있어서.",
+  "또 보자, 다음 장면에서."
+];
 let currentIndex = -1;
 let starStyle;
 let commentTimer = null;
@@ -80,7 +83,7 @@ function renderDays(days){
     dots.hidden = true;
     return;
   }
-  mark.textContent = `이게 ${n}번째 하루입니다.`;
+  mark.textContent = `리센느와 함께한 ${n}번째 장면입니다.`;
   dots.hidden = false;
   dots.replaceChildren();
   const show = Math.min(n, 24);
@@ -210,7 +213,7 @@ function submitGuest(e){
   const all = loadGuests();
   const today = todayKey();
   if(all.filter(x => x.day === today).length >= 2){
-    hint.textContent = "오늘은 두 줄이면 충분해요.";
+    hint.textContent = "오늘의 장면은 두 줄이면 충분해요.";
     return;
   }
   if(all.some(x => x.text === body)){ hint.textContent = "같은 말이 이미 있어요."; return; }
@@ -376,7 +379,9 @@ function layerShadows(count, size){
   const w = Math.max(window.innerWidth, 320);
   let s = "";
   for(let i=0;i<count;i++){
-    s += `${Math.random()*w}px ${Math.random()*2000}px 0 ${Math.random()*size}px rgba(255,255,255,${0.35+Math.random()*0.65}),`;
+    // 셋 중 하나는 분홍빛 별
+    const g = Math.random() < 0.33 ? 190 : 255;
+    s += `${Math.random()*w}px ${Math.random()*2000}px 0 ${Math.random()*size}px rgba(255,${g},${g === 255 ? 255 : 220},${0.35+Math.random()*0.65}),`;
   }
   return s.slice(0,-1);
 }
